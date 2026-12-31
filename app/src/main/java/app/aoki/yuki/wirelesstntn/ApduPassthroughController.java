@@ -61,7 +61,18 @@ public class ApduPassthroughController {
 
         // Close previous channel before opening a new one for the new AID.
         closeCurrentChannel();
-        currentChannel = session.openLogicalChannel(aid);
+        try {
+            currentChannel = session.openLogicalChannel(aid);
+        } catch (SecurityException e) {
+            // OMAPI access control (ARA-M/ARF) denied APDU access for this app's
+            // signing certificate. Do NOT let this propagate — an uncaught
+            // SecurityException on the APDU executor thread kills the whole process.
+            AppLog.e("Passthrough: SELECT denied by SE access control (ARA): " + e.getMessage());
+            return SW_CONDITIONS_NOT_SATISFIED;
+        } catch (Exception e) {
+            AppLog.e("Passthrough: openLogicalChannel failed", e);
+            return SW_FILE_NOT_FOUND;
+        }
         if (currentChannel == null) {
             return SW_FILE_NOT_FOUND;
         }
