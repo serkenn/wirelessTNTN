@@ -36,6 +36,8 @@
     <!-- AID group covering ISO-registered (A0…) and proprietary (F0…) application families.
          The SE decides per-AID whether to accept a transaction; see ApduPassthroughController. -->
     <aid-group android:description="@string/aiddescription" android:category="other">
+        <!-- GlobalPlatform (ISD / SSD, e.g. A000000151000000, A0000001515350410001) -->
+        <aid-filter android:name="A000000151*"/>
         <!-- Payment networks -->
         <aid-filter android:name="A000000003*"/>  <!-- Visa -->
         <aid-filter android:name="A000000004*"/>  <!-- Mastercard / Maestro -->
